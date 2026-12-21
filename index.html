@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A.S.E.P. — Audit Sistem &amp; Evaluasi Proteksi</title>
+  <meta name="description" content="Context-Aware Web Security Auditor CLI tanpa dependensi Python. Cakupan penuh 10/10 OWASP Top 10:2021, CWE, CVSS v3.1, MITRE ATT&CK, dan CVE.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2322d3ee'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 4L8 14v16c0 15.5 10.2 28.4 24 32 13.8-3.6 24-16.5 24-32V14L32 4z' fill='url(%23g)'/%3E%3Cpath d='M28 38.5l-7.5-7.5 3.5-3.5 4 4 12-12 3.5 3.5-15.5 15.5z' fill='%23090c10'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090c10;
+      --card-bg: #11151c;
+      --card-sub: #0d1117;
+      --border: #1f2733;
+      --border-subtle: #171d26;
+      --text: #f0f3f6;
+      --text-muted: #8b949e;
+      --text-dim: #6e7681;
+      --accent: #06b6d4;
+      --accent-light: #22d3ee;
+      --accent-glow: rgba(6, 182, 212, 0.16);
+      --crit: #f87171;
+      --high: #fb923c;
+      --med: #fbbf24;
+      --low: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(ellipse 70% 45% at 50% 0%, rgba(6, 182, 212, 0.15), transparent 70%),
+        radial-gradient(ellipse 50% 30% at 85% 45%, rgba(59, 130, 246, 0.06), transparent 60%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+    }
+
+    header {
+      width: 100%;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(9, 12, 16, 0.85);
+      backdrop-filter: blur(16px);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .nav-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 15px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand svg {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    main {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 60px 24px 84px;
+      text-align: center;
+      flex: 1;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: rgba(17, 21, 28, 0.85);
+      font-size: 12px;
+      font-family: 'Geist Mono', monospace;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-light);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .badge-new {
+      color: var(--accent-light);
+      font-weight: 600;
+    }
+
+    .hero-logo {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 20px;
+      filter: drop-shadow(0 8px 26px rgba(6, 182, 212, 0.28));
+    }
+
+    h1 {
+      font-size: clamp(30px, 5vw, 46px);
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      line-height: 1.15;
+      margin-bottom: 14px;
+      color: #ffffff;
+    }
+
+    .headline-dim { color: var(--text-muted); }
+
+    p.subtitle {
+      font-size: 16px;
+      color: var(--text-muted);
+      max-width: 640px;
+      margin: 0 auto 36px;
+      line-height: 1.65;
+    }
+
+    /* Install Card */
+    .install-card {
+      max-width: 720px;
+      margin: 0 auto 14px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7), 0 0 28px rgba(6, 182, 212, 0.08);
+      text-align: left;
+    }
+
+    .install-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--card-sub);
+      padding: 0 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .install-tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 11px 16px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+
+    .tab-btn.active {
+      color: #ffffff;
+      border-bottom-color: var(--accent-light);
+    }
+
+    .install-body {
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #0b0e14;
+    }
+
+    .cmd-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cmd-label {
+      font-size: 11px;
+      font-family: 'Geist Mono', monospace;
+      color: var(--accent-light);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .cmd-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #111620;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: 'Geist Mono', monospace;
+      font-size: 13px;
+      transition: border-color 0.15s ease;
+    }
+
+    .cmd-row:hover { border-color: rgba(34, 211, 238, 0.35); }
+
+    .cmd-text-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+      padding-right: 12px;
+      flex: 1;
+    }
+
+    .cmd-text-wrap::-webkit-scrollbar { display: none; }
+
+    .prompt-symbol {
+      color: var(--accent-light);
+      user-select: none;
+      font-weight: 600;
+    }
+
+    .cmd-content { color: #e2e8f0; }
+
+    .copy-button {
+      background: #19212d;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .copy-button:hover {
+      background: #222c3c;
+      color: #ffffff;
+      border-color: rgba(34, 211, 238, 0.45);
+    }
+
+    .copy-button.copied {
+      background: rgba(6, 182, 212, 0.16);
+      border-color: var(--accent-light);
+      color: var(--accent-light);
+    }
+
+    .install-note {
+      font-size: 12px;
+      color: var(--text-dim);
+      padding-top: 2px;
+    }
+
+    .install-footnote {
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-bottom: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .install-footnote a {
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .install-footnote a:hover { color: var(--accent-light); }
+
+    /* Standards Pills */
+    .standards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 44px;
+      text-align: left;
+    }
+
+    .std-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .std-title {
+      font-family: 'Geist Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-light);
+      margin-bottom: 4px;
+    }
+
+    .std-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Section Headings */
+    .section-block {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 40px;
+      margin-top: 40px;
+      text-align: left;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    .section-subtitle {
+      font-family: 'Geist Mono', monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* CLI & Rules Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+    }
+
+    .cli-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .cli-table th, .cli-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+      text-align: left;
+    }
+
+    .cli-table tr:last-child td { border-bottom: none; }
+
+    .cli-table th {
+      background: var(--card-sub);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      font-family: 'Geist Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .cli-name {
+      font-family: 'Geist Mono', monospace;
+      font-size: 13px;
+      color: var(--accent-light);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .cli-alias {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-family: 'Geist Mono', monospace;
+    }
+
+    .cli-desc {
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .cli-flags {
+      font-family: 'Geist Mono', monospace;
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+
+    /* Filter Pills for OWASP */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .filter-pill {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: 'Geist Mono', monospace;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover { color: var(--text); border-color: rgba(34, 211, 238, 0.4); }
+
+    .filter-pill.active {
+      background: rgba(6, 182, 212, 0.15);
+      border-color: var(--accent-light);
+      color: var(--accent-light);
+    }
+
+    .sev-badge {
+      display: inline-block;
+      font-family: 'Geist Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    .sev-critical { background: rgba(248, 113, 113, 0.14); color: var(--crit); border: 1px solid rgba(248, 113, 113, 0.35); }
+    .sev-high     { background: rgba(251, 146, 60, 0.14); color: var(--high); border: 1px solid rgba(251, 146, 60, 0.35); }
+    .sev-medium   { background: rgba(251, 191, 36, 0.14); color: var(--med);  border: 1px solid rgba(251, 191, 36, 0.35); }
+    .sev-low      { background: rgba(56, 189, 248, 0.14); color: var(--low);  border: 1px solid rgba(56, 189, 248, 0.35); }
+
+    .mono { font-family: 'Geist Mono', monospace; font-size: 12px; color: var(--text-muted); }
+
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 24px 20px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    footer a {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    footer a:hover { color: var(--text); }
+
+    @media (max-width: 600px) {
+      .nav-links { gap: 14px; }
+      main { padding: 44px 16px 64px; }
+      .install-body { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="#" class="brand">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="navShield" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#22d3ee"/>
+              <stop offset="100%" stop-color="#0284c7"/>
+            </linearGradient>
+          </defs>
+          <path d="M32 4L8 14v16c0 15.5 10.2 28.4 24 32 13.8-3.6 24-16.5 24-32V14L32 4z" fill="url(#navShield)"/>
+          <path d="M28 38.5l-7.5-7.5 3.5-3.5 4 4 12-12 3.5 3.5-15.5 15.5z" fill="#090c10"/>
+        </svg>
+        <span>A.S.E.P.</span>
+      </a>
+      <div class="nav-links">
+        <a href="#commands">Perintah</a>
+        <a href="#owasp">17 Modul OWASP</a>
+        <a href="#uninstall">Uninstall</a>
+        <a href="https://github.com/A-S-E-P/Audit-Sistem-Evaluasi-Proteksi" target="_blank" rel="noopener">
+          GitHub &rarr;
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      <span><span class="badge-new">v1.0.0</span> &bull; OWASP Top 10:2021 (10/10) &bull; Zero Dependency</span>
+    </div>
+
+    <div class="hero-logo">
+      <svg viewBox="0 0 64 64" fill="none" aria-label="A.S.E.P. Logo">
+        <defs>
+          <linearGradient id="heroShield" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#22d3ee"/>
+            <stop offset="55%" stop-color="#06b6d4"/>
+            <stop offset="100%" stop-color="#0284c7"/>
+          </linearGradient>
+        </defs>
+        <path d="M32 4L8 14v16c0 15.5 10.2 28.4 24 32 13.8-3.6 24-16.5 24-32V14L32 4z" fill="url(#heroShield)"/>
+        <path d="M32 10L13 18v12c0 12.2 7.8 22.4 19 25.5 11.2-3.1 19-13.3 19-25.5V18L32 10z" fill="#090c10" fill-opacity="0.22"/>
+        <path d="M28 39.5l-8-8 3.6-3.6 4.4 4.4 12.4-12.4 3.6 3.6-16 16z" fill="#090c10"/>
+      </svg>
+    </div>
+
+    <h1>Audit Keamanan Web Instan,<br><span class="headline-dim">berbasis 5 standar global.</span></h1>
+    <p class="subtitle">
+      <strong>A.S.E.P. (Audit Sistem &amp; Evaluasi Proteksi)</strong> adalah <em>Context-Aware Web Security Auditor CLI</em> tanpa perlu Python di komputer pengguna &mdash; dengan kalibrasi baseline 404 anti-false positive, 17 modul YAML, dan laporan siap pakai.
+    </p>
+
+    <!-- One-Line Install Card -->
+    <div class="install-card" id="install">
+      <div class="install-tabs" role="tablist">
+        <button class="tab-btn active" id="tab-windows" onclick="switchTab('windows', this)">Windows</button>
+        <button class="tab-btn" id="tab-macos" onclick="switchTab('macos', this)">macOS</button>
+        <button class="tab-btn" id="tab-linux" onclick="switchTab('linux', this)">Linux</button>
+        <button class="tab-btn" id="tab-pip" onclick="switchTab('pip', this)">Python (pip)</button>
+      </div>
+      <div class="install-body" id="install-body"></div>
+    </div>
+
+    <div class="install-footnote">
+      <span>Tanpa Python &bull; Binary Standalone</span>
+      <span>&middot;</span>
+      <a href="https://github.com/A-S-E-P/Audit-Sistem-Evaluasi-Proteksi/releases" target="_blank" rel="noopener">GitHub Releases</a>
+      <span>&middot;</span>
+      <a href="https://github.com/A-S-E-P/Audit-Sistem-Evaluasi-Proteksi#readme" target="_blank" rel="noopener">Dokumentasi Lengkap</a>
+    </div>
+
+    <!-- 5 Security Standards -->
+    <div class="standards-grid">
+      <div class="std-card">
+        <div class="std-title">OWASP Top 10:2021</div>
+        <div class="std-desc">Cakupan penuh 10/10 kategori (A01&ndash;A10) via 17 modul YAML.</div>
+      </div>
+      <div class="std-card">
+        <div class="std-title">CVSS v3.1</div>
+        <div class="std-desc">Kalkulasi Base Score resmi FIRST.org langsung dari vektor.</div>
+      </div>
+      <div class="std-card">
+        <div class="std-title">CWE &amp; CVE</div>
+        <div class="std-desc">Pemetaan kelemahan spesifik &amp; referensi tautan NVD.</div>
+      </div>
+      <div class="std-card">
+        <div class="std-title">MITRE ATT&amp;CK</div>
+        <div class="std-desc">Identifikasi teknik &amp; taktik eksposur di setiap temuan.</div>
+      </div>
+      <div class="std-card">
+        <div class="std-title">Anti-False Positive</div>
+        <div class="std-desc">Kalibrasi konteks &amp; fingerprint 404 SHA-256 otomatis.</div>
+      </div>
+    </div>
+
+    <!-- CLI Command Reference -->
+    <div class="section-block" id="commands">
+      <div class="section-header">
+        <div class="section-title">Referensi Perintah CLI</div>
+        <div class="section-subtitle">Global command: asep</div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="cli-table">
+          <thead>
+            <tr>
+              <th>Perintah</th>
+              <th>Keterangan &amp; Opsi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="cli-name">asep run -u &lt;URL&gt;</div>
+                <div class="cli-alias">alias: asep scan</div>
+              </td>
+              <td class="cli-desc">
+                Jalankan audit keamanan lengkap terhadap URL target, lengkap dengan kalibrasi konteks, crawler, skor keamanan, dan penyimpanan riwayat SQLite.
+                <div class="cli-flags">[--cookie &lt;k=v&gt;] [--bearer &lt;token&gt;] [-H &lt;Header: Val&gt;] [--no-crawl] [--max-urls 15] [-o report.json] [-m report.md] [--no-save] [-q]</div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="cli-name">asep rules</div>
+              </td>
+              <td class="cli-desc">
+                Tampilkan seluruh 17 modul YAML aktif beserta tingkat keparahan, skor CVSS, CWE, dan kategori OWASP.
+                <div class="cli-flags">[--owasp A01..A10] [--severity critical|high|medium|low]</div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="cli-name">asep history</div>
+              </td>
+              <td class="cli-desc">
+                Tampilkan daftar riwayat audit yang tersimpan secara lokal di <code>~/.asep/asep_history.db</code>.
+                <div class="cli-flags">[--limit 20]</div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="cli-name">asep show &lt;scan_id&gt;</div>
+              </td>
+              <td class="cli-desc">
+                Tampilkan ulang detail laporan audit tersimpan (cukup 8 karakter awal ID) serta ekspor ulang ke JSON atau Markdown.
+                <div class="cli-flags">[-o report.json] [-m report.md]</div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="cli-name">asep delete &lt;scan_id&gt;</div>
+              </td>
+              <td class="cli-desc">
+                Hapus satu riwayat audit dari database SQLite berdasarkan Scan ID lengkap atau prefix 8 karakter.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 17 OWASP Rules -->
+    <div class="section-block" id="owasp">
+      <div class="section-header">
+        <div class="section-title">17 Modul Aturan YAML (OWASP Top 10:2021)</div>
+        <div class="section-subtitle" id="rules-count">17 modul aktif</div>
+      </div>
+
+      <div class="filter-bar" id="owasp-filters"></div>
+
+      <div class="table-wrap">
+        <table class="cli-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Severity</th>
+              <th>CVSS</th>
+              <th>OWASP</th>
+              <th>Modul</th>
+            </tr>
+          </thead>
+          <tbody id="rules-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Uninstall Section -->
+    <div class="section-block" id="uninstall">
+      <div class="section-header">
+        <div class="section-title">Uninstall Global</div>
+        <div class="section-subtitle">Hapus binary &amp; konfigurasi PATH</div>
+      </div>
+
+      <div class="install-card" style="max-width: 100%; margin: 0;">
+        <div class="install-body">
+          <div class="cmd-group">
+            <span class="cmd-label">Windows (PowerShell)</span>
+            <div class="cmd-row">
+              <div class="cmd-text-wrap">
+                <span class="prompt-symbol">&gt;</span>
+                <span class="cmd-content">irm https://raw.githubusercontent.com/A-S-E-P/Audit-Sistem-Evaluasi-Proteksi/main/installers/uninstall.ps1 | iex</span>
+              </div>
+              <button class="copy-button" id="uninst-win" onclick="copyText('irm https://raw.githubusercontent.com/A-S-E-P/Audit-Sistem-Evaluasi-Proteksi/main/installers/uninstall.ps1 | iex', 'uninst-win')">Copy</button>
+            </div>
+          </div>
+          <div class="cmd-group">
+            <span class="cmd-label">macOS &amp; Linux</span>
+            <div class="cmd-row">
+              <div class="cmd-text-wrap">
+                <span class="prompt-symbol">$</span>
+                <span class="cmd-content">curl -fsSL https://raw.githubusercontent.com/A-S-E-P/Audit-Sistem-Evaluasi-Proteksi/main/installers/uninstall.sh | bash</span>
+              </div>
+              <button class="copy-button" id="uninst-unix" onclick="copyText('curl -fsSL https://raw.githubusercontent.com/A-S-E-P/Audit-Sistem-Evaluasi-Proteksi/main/installers/uninstall.sh | bash', 'uninst-unix')">Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>
+      A.S.E.P. v1.0.0 &bull;
+      <a href="https://github.com/A-S-E-P/Audit-Sistem-Evaluasi-Proteksi" target="_blank" rel="noopener">github.com/A-S-E-P/Audit-Sistem-Evaluasi-Proteksi</a>
+      &bull; MIT License
+    </p>
+  </footer>
+
+  <script>
+    const RAW_BASE = "https://raw.githubusercontent.com/A-S-E-P/Audit-Sistem-Evaluasi-Proteksi/main/installers";
+
+    const installData = {
+      windows: {
+        note: "Otomatis memasang asep.exe ke %LOCALAPPDATA%\\ASEP\\bin dan menambahkannya ke User PATH.",
+        commands: [
+          {
+            label: "PowerShell",
+            prompt: ">",
+            cmd: `irm ${RAW_BASE}/install.ps1 | iex`
+          },
+          {
+            label: "Command Prompt (CMD)",
+            prompt: ">",
+            cmd: `curl -fsSL ${RAW_BASE}/install.cmd -o install.cmd && install.cmd && del install.cmd`
+          }
+        ]
+      },
+      macos: {
+        note: "Mendukung Apple Silicon (arm64) & Intel (amd64). Otomatis membersihkan atribut quarantine macOS.",
+        commands: [
+          {
+            label: "Terminal (zsh / bash)",
+            prompt: "$",
+            cmd: `curl -fsSL ${RAW_BASE}/install.sh | bash`
+          }
+        ]
+      },
+      linux: {
+        note: "Memasang binary ke /usr/local/bin/asep (atau fallback ~/.local/bin/asep untuk bash, zsh, dan fish).",
+        commands: [
+          {
+            label: "Terminal (bash / zsh / fish)",
+            prompt: "$",
+            cmd: `curl -fsSL ${RAW_BASE}/install.sh | bash`
+          }
+        ]
+      },
+      pip: {
+        note: "Alternatif instalasi dari source code jika komputer Anda sudah memiliki Python 3.10+.",
+        commands: [
+          {
+            label: "pip (Python 3.10+)",
+            prompt: "$",
+            cmd: "pip install git+https://github.com/A-S-E-P/Audit-Sistem-Evaluasi-Proteksi.git"
+          }
+        ]
+      }
+    };
+
+    function renderTab(tabKey) {
+      const body = document.getElementById("install-body");
+      const group = installData[tabKey];
+      const rows = group.commands;
+
+      body.innerHTML = rows.map((item, idx) => `
+        <div class="cmd-group">
+          ${rows.length > 1 ? `<span class="cmd-label">${item.label}</span>` : ""}
+          <div class="cmd-row">
+            <div class="cmd-text-wrap">
+              <span class="prompt-symbol">${item.prompt}</span>
+              <span class="cmd-content">${escapeHtml(item.cmd)}</span>
+            </div>
+            <button class="copy-button" id="copy-btn-${idx}" onclick="copyText('${escapeJs(item.cmd)}', 'copy-btn-${idx}')">Copy</button>
+          </div>
+        </div>
+      `).join("") + `<div class="install-note">${group.note}</div>`;
+    }
+
+    function switchTab(type, btnEl) {
+      document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderTab(type);
+    }
+
+    function copyText(text, btnId) {
+      navigator.clipboard.writeText(text).then(() => {
+        const copyBtn = document.getElementById(btnId);
+        if (!copyBtn) return;
+        copyBtn.classList.add("copied");
+        copyBtn.innerText = "Copied!";
+        setTimeout(() => {
+          copyBtn.classList.remove("copied");
+          copyBtn.innerText = "Copy";
+        }, 2000);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function escapeJs(str) {
+      return str.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    // Auto-detect OS untuk memilih tab paling relevan saat halaman dibuka
+    (function detectDefaultTab() {
+      const ua = navigator.userAgent.toLowerCase();
+      let initial = "windows";
+      if (ua.includes("mac os") || ua.includes("macintosh")) initial = "macos";
+      else if (ua.includes("linux") && !ua.includes("android")) initial = "linux";
+      const btn = document.getElementById("tab-" + initial);
+      switchTab(initial, btn);
+    })();
+
+    // 17 OWASP Top 10:2021 Rules Data
+    const rules = [
+      { id: "MOD-A01-006", sev: "critical", cvss: "9.1", owasp: "A01", cwe: "CWE-538", name: "Exposed Environment or Server Configuration File" },
+      { id: "MOD-A01-007", sev: "high",     cvss: "7.5", owasp: "A01", cwe: "CWE-284", name: "Broken Access Control: Unauthenticated Endpoint Access" },
+      { id: "MOD-A02-001", sev: "medium",   cvss: "6.5", owasp: "A02", cwe: "CWE-319", name: "Missing Strict-Transport-Security (HSTS) Header" },
+      { id: "MOD-A02-002", sev: "medium",   cvss: "5.9", owasp: "A02", cwe: "CWE-319", name: "Mixed Content Assets on HTTPS Page" },
+      { id: "MOD-A03-001", sev: "medium",   cvss: "6.1", owasp: "A03", cwe: "CWE-79",  name: "Missing Client-Side Injection Defense Controls (HTML Forms & Strict Script CSP)" },
+      { id: "MOD-A04-001", sev: "low",      cvss: "5.3", owasp: "A04", cwe: "CWE-799", name: "Missing Rate-Limiting Protection Headers" },
+      { id: "MOD-A05-001", sev: "medium",   cvss: "5.3", owasp: "A05", cwe: "CWE-693", name: "Missing or Weak Content-Security-Policy Header" },
+      { id: "MOD-A05-002", sev: "medium",   cvss: "5.4", owasp: "A05", cwe: "CWE-1004",name: "Insecure Session Cookie Attributes" },
+      { id: "MOD-A05-003", sev: "low",      cvss: "3.1", owasp: "A05", cwe: "CWE-497", name: "Technology Stack Disclosure via X-Powered-By" },
+      { id: "MOD-A05-004", sev: "medium",   cvss: "4.7", owasp: "A05", cwe: "CWE-1021",name: "Missing Anti-Clickjacking Protection X-Frame-Options" },
+      { id: "MOD-A05-005", sev: "high",     cvss: "7.5", owasp: "A05", cwe: "CWE-942", name: "Permissive CORS Policy" },
+      { id: "MOD-A05-006", sev: "low",      cvss: "3.7", owasp: "A05", cwe: "CWE-693", name: "Missing Browser Hardening Security Headers" },
+      { id: "MOD-A06-001", sev: "low",      cvss: "5.3", owasp: "A06", cwe: "CWE-1104",name: "Server or Framework Version Disclosure (Outdated Component Risk)" },
+      { id: "MOD-A07-001", sev: "medium",   cvss: "5.4", owasp: "A07", cwe: "CWE-613", name: "Missing Cache-Control no-store on Authenticated or Session Response" },
+      { id: "MOD-A08-001", sev: "medium",   cvss: "6.1", owasp: "A08", cwe: "CWE-829", name: "External Script or Stylesheet Without Subresource Integrity (SRI)" },
+      { id: "MOD-A09-001", sev: "low",      cvss: "4.3", owasp: "A09", cwe: "CWE-778", name: "Insufficient Request Traceability or Verbose Error Disclosure" },
+      { id: "MOD-A10-001", sev: "medium",   cvss: "5.3", owasp: "A10", cwe: "CWE-918", name: "Potential SSRF Attack Surface (URL-Accepting Parameters Discovered)" }
+    ];
+
+    const categories = ["ALL", "A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "A09", "A10"];
+    let activeFilter = "ALL";
+
+    function renderFilters() {
+      const bar = document.getElementById("owasp-filters");
+      bar.innerHTML = categories.map(cat => `
+        <button class="filter-pill ${cat === activeFilter ? "active" : ""}" onclick="setFilter('${cat}')">
+          ${cat === "ALL" ? "Semua (17)" : cat}
+        </button>
+      `).join("");
+    }
+
+    function renderRules() {
+      const tbody = document.getElementById("rules-tbody");
+      const filtered = activeFilter === "ALL" ? rules : rules.filter(r => r.owasp === activeFilter);
+      document.getElementById("rules-count").innerText = `${filtered.length} modul aktif`;
+      tbody.innerHTML = filtered.map(r => `
+        <tr>
+          <td class="cli-name">${r.id}</td>
+          <td><span class="sev-badge sev-${r.sev}">${r.sev.toUpperCase()}</span></td>
+          <td class="mono">${r.cvss}</td>
+          <td class="mono">${r.owasp}:2021</td>
+          <td class="cli-desc">${r.name} <span class="mono">(${r.cwe})</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function setFilter(cat) {
+      activeFilter = cat;
+      renderFilters();
+      renderRules();
+    }
+
+    renderFilters();
+    renderRules();
+  </script>
+</body>
+</html>
