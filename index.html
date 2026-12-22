@@ -525,7 +525,7 @@
       </a>
       <div class="nav-links">
         <a href="#commands">Perintah</a>
-        <a href="#owasp">17 Modul OWASP</a>
+        <a href="#owasp">22 Modul OWASP</a>
         <a href="#uninstall">Uninstall</a>
         <a href="https://github.com/A-S-E-P/Audit-Sistem-Evaluasi-Proteksi" target="_blank" rel="noopener">
           GitHub &rarr;
@@ -537,7 +537,7 @@
   <main>
     <div class="hero-badge">
       <span class="badge-dot"></span>
-      <span><span class="badge-new">v1.0.0</span> &bull; OWASP Top 10:2021 (10/10) &bull; Zero Dependency</span>
+      <span><span class="badge-new">v1.1.0</span> &bull; Full CLI + Auto HTML Report &bull; OWASP 10/10 (22 Modul)</span>
     </div>
 
     <div class="hero-logo">
@@ -557,7 +557,7 @@
 
     <h1>Audit Keamanan Web Instan,<br><span class="headline-dim">berbasis 5 standar global.</span></h1>
     <p class="subtitle">
-      <strong>A.S.E.P. (Audit Sistem &amp; Evaluasi Proteksi)</strong> adalah <em>Context-Aware Web Security Auditor CLI</em> tanpa perlu Python di komputer pengguna &mdash; dengan kalibrasi baseline 404 anti-false positive, 17 modul YAML, dan laporan siap pakai.
+      <strong>A.S.E.P. (Audit Sistem &amp; Evaluasi Proteksi)</strong> adalah <em>Context-Aware Web Security Auditor CLI</em> tanpa perlu Python &mdash; dengan Full DAST + Passive (22 modul YAML), kalibrasi baseline 404 anti-false positive, dan laporan HTML interaktif otomatis.
     </p>
 
     <!-- One-Line Install Card -->
@@ -583,7 +583,7 @@
     <div class="standards-grid">
       <div class="std-card">
         <div class="std-title">OWASP Top 10:2021</div>
-        <div class="std-desc">Cakupan penuh 10/10 kategori (A01&ndash;A10) via 17 modul YAML.</div>
+        <div class="std-desc">Cakupan penuh 10/10 kategori (A01&ndash;A10) via 22 modul YAML (DAST + Passive).</div>
       </div>
       <div class="std-card">
         <div class="std-title">CVSS v3.1</div>
@@ -621,12 +621,39 @@
           <tbody>
             <tr>
               <td>
-                <div class="cli-name">asep run -u &lt;URL&gt;</div>
+                <div class="cli-name">asep</div>
+                <div class="cli-alias">alias: asep menu</div>
+              </td>
+              <td class="cli-desc">
+                Membuka Mode Interaktif (menu angka) untuk audit baru, re-scan Before/After, riwayat, dan profil tanpa perlu menghafal flag.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="cli-name">asep run [URL]</div>
                 <div class="cli-alias">alias: asep scan</div>
               </td>
               <td class="cli-desc">
-                Jalankan audit keamanan lengkap terhadap URL target, lengkap dengan kalibrasi konteks, crawler, skor keamanan, dan penyimpanan riwayat SQLite.
-                <div class="cli-flags">[--cookie &lt;k=v&gt;] [--bearer &lt;token&gt;] [-H &lt;Header: Val&gt;] [--no-crawl] [--max-urls 15] [-o report.json] [-m report.md] [--no-save] [-q]</div>
+                Jalankan audit keamanan Full DAST + Passive, cetak ringkasan singkat, dan otomatis buat &amp; buka laporan HTML interaktif (format <code>YYYY-MM-DD_LaporanAuditASEP_..._v1.0.html</code>).
+                <div class="cli-flags">[--passive] [--cookie &lt;k=v&gt;] [--bearer &lt;token&gt;] [--profile &lt;nm&gt;] [--html &lt;path&gt;] [--no-open] [-o report.json] [-m report.md]</div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="cli-name">asep show [no|id]</div>
+              </td>
+              <td class="cli-desc">
+                Buka kembali laporan HTML dari riwayat (default audit terbaru, cukup pakai nomor urut <code>1</code>, <code>2</code>, ...).
+                <div class="cli-flags">[--html &lt;path&gt;] [--no-open] [-o report.json] [-m report.md]</div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="cli-name">asep compare [id1 id2]</div>
+                <div class="cli-alias">alias: asep diff</div>
+              </td>
+              <td class="cli-desc">
+                Bandingkan hasil audit Before vs After (temuan FIXED, BARU, SISA, &amp; delta skor) ke laporan HTML perbandingan.
               </td>
             </tr>
             <tr>
@@ -634,8 +661,8 @@
                 <div class="cli-name">asep rules</div>
               </td>
               <td class="cli-desc">
-                Tampilkan seluruh 17 modul YAML aktif beserta tingkat keparahan, skor CVSS, CWE, dan kategori OWASP.
-                <div class="cli-flags">[--owasp A01..A10] [--severity critical|high|medium|low]</div>
+                Tampilkan seluruh 22 modul YAML aktif beserta tingkat keparahan, skor CVSS, CWE, dan kategori OWASP.
+                <div class="cli-flags">[--owasp A01..A10] [--severity critical|high|medium|low] [--mode passive|active_fuzz]</div>
               </td>
             </tr>
             <tr>
@@ -643,25 +670,34 @@
                 <div class="cli-name">asep history</div>
               </td>
               <td class="cli-desc">
-                Tampilkan daftar riwayat audit yang tersimpan secara lokal di <code>~/.asep/asep_history.db</code>.
+                Tampilkan daftar riwayat audit bernomor yang tersimpan di SQLite lokal.
                 <div class="cli-flags">[--limit 20]</div>
               </td>
             </tr>
             <tr>
               <td>
-                <div class="cli-name">asep show &lt;scan_id&gt;</div>
+                <div class="cli-name">asep init / profile</div>
               </td>
               <td class="cli-desc">
-                Tampilkan ulang detail laporan audit tersimpan (cukup 8 karakter awal ID) serta ekspor ulang ke JSON atau Markdown.
-                <div class="cli-flags">[-o report.json] [-m report.md]</div>
+                Buat <code>asep.json</code> di folder proyek atau simpan profil target &amp; Cookie/Bearer agar tidak mengetik ulang.
               </td>
             </tr>
             <tr>
               <td>
-                <div class="cli-name">asep delete &lt;scan_id&gt;</div>
+                <div class="cli-name">asep update</div>
+                <div class="cli-alias">alias: asep upgrade</div>
               </td>
               <td class="cli-desc">
-                Hapus satu riwayat audit dari database SQLite berdasarkan Scan ID lengkap atau prefix 8 karakter.
+                Periksa rilis SemVer terbaru di GitHub Releases dan perbarui binary A.S.E.P. secara otomatis.
+                <div class="cli-flags">[--check] [--force]</div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="cli-name">asep version / help</div>
+              </td>
+              <td class="cli-desc">
+                Tampilkan versi terpasang (<code>A.S.E.P. v1.1.0</code>) atau ringkasan bantuan perintah.
               </td>
             </tr>
           </tbody>
@@ -672,8 +708,8 @@
     <!-- 17 OWASP Rules -->
     <div class="section-block" id="owasp">
       <div class="section-header">
-        <div class="section-title">17 Modul Aturan YAML (OWASP Top 10:2021)</div>
-        <div class="section-subtitle" id="rules-count">17 modul aktif</div>
+        <div class="section-title">22 Modul Aturan YAML (OWASP Top 10:2021)</div>
+        <div class="section-subtitle" id="rules-count">22 modul aktif</div>
       </div>
 
       <div class="filter-bar" id="owasp-filters"></div>
@@ -730,7 +766,7 @@
 
   <footer>
     <p>
-      A.S.E.P. v1.0.0 &bull;
+      A.S.E.P. v1.1.0 &bull;
       <a href="https://github.com/A-S-E-P/Audit-Sistem-Evaluasi-Proteksi" target="_blank" rel="noopener">github.com/A-S-E-P/Audit-Sistem-Evaluasi-Proteksi</a>
       &bull; MIT License
     </p>
@@ -843,13 +879,17 @@
       switchTab(initial, btn);
     })();
 
-    // 17 OWASP Top 10:2021 Rules Data
+    // 22 OWASP Top 10:2021 Rules Data (DAST + Passive)
     const rules = [
       { id: "MOD-A01-006", sev: "critical", cvss: "9.1", owasp: "A01", cwe: "CWE-538", name: "Exposed Environment or Server Configuration File" },
       { id: "MOD-A01-007", sev: "high",     cvss: "7.5", owasp: "A01", cwe: "CWE-284", name: "Broken Access Control: Unauthenticated Endpoint Access" },
+      { id: "MOD-A01-008", sev: "high",     cvss: "7.5", owasp: "A01", cwe: "CWE-22",  name: "Path Traversal (Directory Traversal) [Active DAST]" },
+      { id: "MOD-A01-009", sev: "medium",   cvss: "6.1", owasp: "A01", cwe: "CWE-601", name: "Open Redirect [Active DAST]" },
       { id: "MOD-A02-001", sev: "medium",   cvss: "6.5", owasp: "A02", cwe: "CWE-319", name: "Missing Strict-Transport-Security (HSTS) Header" },
       { id: "MOD-A02-002", sev: "medium",   cvss: "5.9", owasp: "A02", cwe: "CWE-319", name: "Mixed Content Assets on HTTPS Page" },
-      { id: "MOD-A03-001", sev: "medium",   cvss: "6.1", owasp: "A03", cwe: "CWE-79",  name: "Missing Client-Side Injection Defense Controls (HTML Forms & Strict Script CSP)" },
+      { id: "MOD-A03-001", sev: "high",     cvss: "7.1", owasp: "A03", cwe: "CWE-79",  name: "Reflected Cross-Site Scripting (XSS) [Active DAST]" },
+      { id: "MOD-A03-002", sev: "critical", cvss: "9.1", owasp: "A03", cwe: "CWE-89",  name: "SQL Injection via Error Disclosure [Active DAST]" },
+      { id: "MOD-A03-003", sev: "medium",   cvss: "6.1", owasp: "A03", cwe: "CWE-79",  name: "Missing Client-Side Injection Defense Controls (HTML Forms & Strict Script CSP)" },
       { id: "MOD-A04-001", sev: "low",      cvss: "5.3", owasp: "A04", cwe: "CWE-799", name: "Missing Rate-Limiting Protection Headers" },
       { id: "MOD-A05-001", sev: "medium",   cvss: "5.3", owasp: "A05", cwe: "CWE-693", name: "Missing or Weak Content-Security-Policy Header" },
       { id: "MOD-A05-002", sev: "medium",   cvss: "5.4", owasp: "A05", cwe: "CWE-1004",name: "Insecure Session Cookie Attributes" },
@@ -861,7 +901,8 @@
       { id: "MOD-A07-001", sev: "medium",   cvss: "5.4", owasp: "A07", cwe: "CWE-613", name: "Missing Cache-Control no-store on Authenticated or Session Response" },
       { id: "MOD-A08-001", sev: "medium",   cvss: "6.1", owasp: "A08", cwe: "CWE-829", name: "External Script or Stylesheet Without Subresource Integrity (SRI)" },
       { id: "MOD-A09-001", sev: "low",      cvss: "4.3", owasp: "A09", cwe: "CWE-778", name: "Insufficient Request Traceability or Verbose Error Disclosure" },
-      { id: "MOD-A10-001", sev: "medium",   cvss: "5.3", owasp: "A10", cwe: "CWE-918", name: "Potential SSRF Attack Surface (URL-Accepting Parameters Discovered)" }
+      { id: "MOD-A10-001", sev: "high",     cvss: "8.6", owasp: "A10", cwe: "CWE-918", name: "Potential Server-Side Request Forgery (SSRF) [Active DAST]" },
+      { id: "MOD-A10-002", sev: "medium",   cvss: "5.3", owasp: "A10", cwe: "CWE-918", name: "Potential SSRF Attack Surface (URL-Accepting Parameters Discovered)" }
     ];
 
     const categories = ["ALL", "A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "A09", "A10"];
@@ -871,7 +912,7 @@
       const bar = document.getElementById("owasp-filters");
       bar.innerHTML = categories.map(cat => `
         <button class="filter-pill ${cat === activeFilter ? "active" : ""}" onclick="setFilter('${cat}')">
-          ${cat === "ALL" ? "Semua (17)" : cat}
+          ${cat === "ALL" ? "Semua (22)" : cat}
         </button>
       `).join("");
     }
